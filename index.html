@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlagQuest</title>
+    <link rel="icon" type="image/svg+xml" href="./assets/logo/app-icon.svg" />
+
+    <!-- Kid-friendly Quicksand Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Official flag-icons SVG library -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css" />
+
+    <!-- D3.js & TopoJSON for Vector World Map -->
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
+
+    <!-- Lottie player for celebration animations -->
+    <script src="https://cdn.jsdelivr.net/npm/lottie-web@5/build/player/lottie.min.js" defer></script>
+
+    <link rel="stylesheet" href="./css/styles.css" />
+</head>
+
+<body>
+    <!-- Clean Top Navigation -->
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <button class="brand" id="nav-home-brand" type="button" data-i18n-label="aria_home">
+                <img class="brand-logo" src="./assets/logo/logo.svg" alt="" width="151" height="34" />
+            </button>
+
+            <nav class="nav-links" data-i18n-label="aria_nav">
+                <button class="nav-btn active" data-view="home" data-i18n="nav_home" type="button">Home</button>
+                <button class="nav-btn" data-view="dictionary" data-i18n="nav_dictionary"
+                    type="button">Dictionary</button>
+            </nav>
+
+            <div class="topbar-actions">
+                <button class="icon-btn js-mute" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path class="sound-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="sound-off" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+                </button>
+                <select id="lang-select" class="lang-select" data-i18n-label="aria_language">
+                    <option value="en">EN</option>
+                    <option value="bm">BM</option>
+                    <option value="zh">ZH</option>
+                    <option value="es">ES</option>
+                    <option value="fr">FR</option>
+                    <option value="ar">AR</option>
+                </select>
+                <button id="btn-start-quiz-top" class="btn btn-primary btn-sm" data-i18n="btn_play_quiz"
+                    type="button">Play Quiz</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- HOME VIEW -->
+        <section id="view-home" class="view active">
+            <div class="hero card">
+                <div class="hero-copy">
+                    <h1 data-i18n="hero_title">Explore Every Flag in the World</h1>
+                    <p data-i18n="hero_subtitle">Discover countries, zoom into the world map, and test your knowledge
+                        with fun flag quizzes.</p>
+                    <div class="hero-actions">
+                        <button id="btn-start-quiz-hero" class="btn btn-primary btn-lg" data-i18n="btn_start_quiz"
+                            type="button">Start Quiz</button>
+                        <button id="btn-open-dict-hero" class="btn btn-secondary btn-lg" data-i18n="btn_explore_dict"
+                            type="button">Flag Dictionary</button>
+                    </div>
+                </div>
+                <div class="spotlight-card">
+                    <div class="spotlight-header">
+                        <span class="spotlight-label" data-i18n="spotlight_title">Featured Flag</span>
+                        <button id="btn-shuffle-spotlight" class="btn-icon" type="button" data-i18n-label="btn_shuffle"
+                            data-i18n-title="btn_shuffle">↻</button>
+                    </div>
+                    <div class="spotlight-flag-wrap">
+                        <span id="spotlight-flag" class="fi flag-lg"></span>
+                    </div>
+                    <div class="name-row">
+                        <h2 id="spotlight-name" class="spotlight-name">—</h2>
+                        <button id="btn-speak-spotlight" class="icon-btn icon-btn-sm js-speak" type="button" data-i18n-label="btn_speak">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /></svg>
+                        </button>
+                    </div>
+                    <p id="spotlight-meta" class="spotlight-meta">—</p>
+                    <div id="spotlight-map" class="mini-map"></div>
+                    <button id="btn-spotlight-more" class="btn btn-ghost btn-sm" data-i18n="btn_learn_more"
+                        type="button">Learn more</button>
+                </div>
+            </div>
+
+            <section class="passport-card card" aria-labelledby="passport-title">
+                <img class="passport-badge" src="./assets/images/passport_stamp_badge.svg" alt="" width="76" height="76" />
+                <div class="passport-body">
+                    <div class="passport-head">
+                        <h2 id="passport-title" data-i18n="passport_title">My Flag Passport</h2>
+                        <strong class="passport-count js-passport-count"></strong>
+                    </div>
+                    <div class="passport-track" aria-hidden="true">
+                        <div class="passport-fill js-passport-fill"></div>
+                    </div>
+                    <p id="passport-hint" class="passport-hint"></p>
+                </div>
+                <button id="btn-view-passport" class="btn btn-secondary btn-sm" data-i18n="btn_view_passport"
+                    type="button">See my stamps</button>
+            </section>
+
+            <section class="home-section">
+                <div class="section-head">
+                    <h2 data-i18n="trivia_title">Fun Flag Facts</h2>
+                    <button id="btn-shuffle-trivia" class="btn btn-ghost btn-sm" data-i18n="btn_shuffle"
+                        type="button">Shuffle</button>
+                </div>
+                <div id="trivia-grid" class="trivia-grid"></div>
+            </section>
+
+            <section class="home-section">
+                <div class="section-head">
+                    <h2 data-i18n="regions_title">Explore by Region</h2>
+                </div>
+                <div id="home-regions" class="region-grid"></div>
+            </section>
+        </section>
+
+        <!-- DICTIONARY VIEW -->
+        <section id="view-dictionary" class="view">
+            <div class="dict-header card">
+                <div class="dict-controls">
+                    <input id="dict-search" type="search" class="search-input"
+                        data-i18n-placeholder="search_placeholder" placeholder="Search country or capital..." />
+                    <div id="dict-regions" class="chip-row" role="group" data-i18n-label="aria_filter_region"></div>
+                    <div class="passport-bar">
+                        <div class="passport-bar-progress">
+                            <strong class="passport-count js-passport-count"></strong>
+                            <div class="passport-track" aria-hidden="true">
+                                <div class="passport-fill js-passport-fill"></div>
+                            </div>
+                        </div>
+                        <div id="dict-passport" class="chip-row" role="group" data-i18n-label="aria_filter_passport">
+                        </div>
+                    </div>
+                </div>
+                <div class="dict-map-wrap">
+                    <div class="map-toolbar">
+                        <span id="dict-map-label" class="map-label" data-i18n="map_select_hint">Select a country to zoom
+                            in</span>
+                        <button id="btn-reset-map" class="btn btn-ghost btn-sm" data-i18n="btn_reset_zoom"
+                            type="button">Reset Zoom</button>
+                    </div>
+                    <div id="dict-map" class="world-map"></div>
+                </div>
+            </div>
+
+            <div id="dict-grid" class="country-grid"></div>
+            <p id="dict-empty" class="dict-empty hidden" role="status"></p>
+        </section>
+    </main>
+
+    <!-- COUNTRY DETAIL MODAL -->
+    <div id="country-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+        <div class="modal-backdrop" data-close-modal></div>
+        <div class="modal-card">
+            <button class="modal-close" data-close-modal type="button" data-i18n-label="btn_close">×</button>
+            <div class="modal-flag-wrap">
+                <span id="modal-flag" class="fi flag-xl"></span>
+            </div>
+            <div class="name-row">
+                <h2 id="modal-name">—</h2>
+                <button id="btn-speak-modal" class="icon-btn icon-btn-sm js-speak" type="button" data-i18n-label="btn_speak">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /></svg>
+                </button>
+            </div>
+            <div id="modal-details" class="modal-details"></div>
+            <p id="modal-trivia" class="modal-trivia"></p>
+            <div id="modal-map" class="mini-map"></div>
+        </div>
+    </div>
+
+    <!-- QUIZ REGION PICKER -->
+    <div id="region-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="region-modal-title">
+        <div class="modal-backdrop" data-close-region></div>
+        <div class="modal-card">
+            <button class="modal-close" data-close-region type="button" data-i18n-label="btn_close">×</button>
+            <h2 id="region-modal-title" data-i18n="quiz_region_title">Where shall we explore?</h2>
+            <p class="region-hint" data-i18n="quiz_region_hint">Pick a place to start your 10-question quiz.</p>
+            <div id="quiz-regions" class="quiz-region-grid"></div>
+        </div>
+    </div>
+
+    <!-- FULL-SCREEN FOCUSED QUIZ OVERLAY -->
+    <div id="quiz-overlay" class="quiz-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quiz-prompt">
+        <div class="quiz-topbar">
+            <button id="btn-exit-quiz" class="btn btn-ghost btn-sm" data-i18n="btn_exit" type="button">Exit</button>
+            <div class="quiz-progress-wrap">
+                <div id="quiz-progress-bar" class="quiz-progress-bar"></div>
+            </div>
+            <div class="quiz-meta">
+                <span id="quiz-counter">1 / 10</span>
+                <span id="quiz-score" class="quiz-score">0</span>
+            </div>
+            <button class="icon-btn js-mute" type="button">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5V5.5L7.5 9.5z" /><path class="sound-on" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" /><path class="sound-off" d="M16 9.5l5 5M21 9.5l-5 5" /></svg>
+            </button>
+        </div>
+
+        <div class="quiz-stage">
+            <!-- Active Question -->
+            <div id="quiz-question-card" class="quiz-card">
+                <h2 id="quiz-prompt" class="quiz-prompt" tabindex="-1">—</h2>
+
+                <!-- Visual Flag OR Mystery Card (Smart Conditioning) -->
+                <div id="quiz-visual" class="quiz-visual">
+                    <div id="quiz-flag-box" class="quiz-flag-box hidden">
+                        <span id="quiz-flag" class="fi flag-quiz"></span>
+                    </div>
+                    <div id="quiz-mystery-box" class="quiz-mystery-box hidden">
+                        <span class="mystery-icon">?</span>
+                        <p id="quiz-mystery-text" data-i18n="mystery_flag_hint">Look closely after you answer!</p>
+                    </div>
+                </div>
+
+                <div id="quiz-options" class="quiz-options"></div>
+
+                <!-- Explanation Panel (Reveals Flag & Zoomed Map after answer) -->
+                <div id="quiz-explanation" class="quiz-explanation hidden">
+                    <div class="explain-top">
+                        <span id="explain-verdict" class="explain-verdict"></span>
+                        <div class="explain-flag-mini">
+                            <span id="explain-flag" class="fi flag-sm"></span>
+                        </div>
+                    </div>
+                    <p id="explain-text" class="explain-text"></p>
+                    <div id="explain-map" class="mini-map"></div>
+                    <button id="btn-next-question" class="btn btn-primary btn-lg quiz-next-btn" data-i18n="btn_next"
+                        type="button">Next Question</button>
+                </div>
+            </div>
+
+            <!-- Summary Screen -->
+            <div id="quiz-summary" class="quiz-card hidden summary-card">
+                <img id="summary-mascot" class="summary-mascot" alt="" width="184" height="160" />
+                <h2 id="summary-title" tabindex="-1" data-i18n="quiz_complete">Quiz Complete!</h2>
+                <div id="summary-score" class="summary-score">0 / 10</div>
+                <p id="summary-message" class="summary-message"></p>
+                <div class="summary-actions">
+                    <button id="btn-play-again" class="btn btn-primary btn-lg" data-i18n="btn_play_again"
+                        type="button">Play Again</button>
+                    <button id="btn-summary-home" class="btn btn-secondary btn-lg" data-i18n="nav_home"
+                        type="button">Home</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NEW PASSPORT STAMP TOAST -->
+    <div id="stamp-toast" class="stamp-toast" role="status" data-layer-ignore>
+        <div id="stamp-toast-art" class="stamp-toast-art" aria-hidden="true">
+            <img src="./assets/images/passport_stamp_badge.svg" alt="" width="48" height="48" />
+        </div>
+        <div>
+            <strong id="stamp-toast-title"></strong>
+            <span id="stamp-toast-country"></span>
+        </div>
+    </div>
+
+    <!-- ES Modules -->
+    <script type="module" src="./js/app.js"></script>
+</body>
+
+</html>
